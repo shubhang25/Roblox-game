@@ -25,7 +25,7 @@ pad1v1.Touched:Connect(function(hit)
 	end
 end)
 
-local function getFreeArena()
+local function getFreeArena() -- Find an empty arena
 	for _, arena in ipairs(arenasFolder:GetChildren()) do --ipairs return index and value of Arena models. Index doesnt matter but value is stored in arena variable
 		if arena:GetAttribute("IsBusy") == false then
 			return arena
