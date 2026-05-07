@@ -33,3 +33,34 @@ local function getFreeArena() -- Find an empty arena
 	end
 	return nil
 end
+
+--Match cleanup function
+local function endMatch(player1,player2,arena,connections)
+	for _,connection in pairs(connections) do --Disconnect listner to prevent memory leak
+		if connection.Connected then connection:Disconnected() end
+	end
+	print("Match Ended. Teleporting back to lobby...")
+	--Heal and teleport back to the lobby
+	if player1.Character and player1.Character:FindFirstChild("Humanoid") then
+		player1.Character.Humanoid.Health = player1.Character.Humanoid.MaxHealth
+		player1.Character:PivotTo(lobbySpawn.CFrame)
+	end
+	if player2.Character and player2.Character:FindFirstChild("Humanoid") then
+		player2.Character.Humanoid.Health = player2.Character.Humanoid.MaxHealth
+		player2.Character:PivotTo(lobbySpawn.CFrame)
+	end
+	arena:SetAttribute("IsBusy",false)
+end
+
+--Main Match Initialization
+local function start1v1Match(player1,player2)
+	local arena = getFreeArena()
+	if not arena then return false end --No free arena available
+	arena:SetAttribute("IsBusy",true) --locks the arena
+	local char1 = player1.Character
+	local char2 = player2.Character
+	local hum1 = char1:FindFirstChild("Humanoid")
+	local hum2 = char2:FindFirstChild("Humanoid")
+	
+	
+end
