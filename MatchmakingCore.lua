@@ -61,6 +61,48 @@ local function start1v1Match(player1,player2)
 	local char2 = player2.Character
 	local hum1 = char1:FindFirstChild("Humanoid")
 	local hum2 = char2:FindFirstChild("Humanoid")
+	char1:PivotTo(arena.Spawn1.CFrame)
+	char2:PivotTo(arena.Spawn2.CFrame)
+	print("Fight " .. player1.Name .. "vs" .. player2.Name)
 	
-	
+	local matchActive = true --prevents simulatenus deaths
+	local deathconnections = {}
+	--Win Condition 1: HP==0
+	table.insert(deathconnections, hum1.Died:Connect(function()
+		if matchActive then 
+			matchActive = false
+			print(player2.Name .. " Wins!")
+			endMatch(player1,player2,arena,deathconnections)
+		end
+	end))
+	table.insert(deathconnections, hum2.Died:Connect(function()
+		if matchActive then
+			print(player1.Name .. " Wins!")
+			endMatch(player1, player2, arena, deathconnections)
+		end
+	end))
+	--Win condition 2: Time limit(Runs separately.)
+	task.spawn(function()
+		task.wait(Match_time_limit) --Waits till limit is reached
+		if matchActive then
+			matchActive = false
+			print("Time's up! It's a draw") --Match draws
+			endMatch(player1, player2, arena, deathconnections)
+		end
+	end)
+	return true
 end
+
+task.spawn(function() --Runs infinitely in seperate single thread
+	while task.wait(1) do --Pauses for 1 second to avoid crash
+		if #queue1v1 >= 2 then --more than 2 player in queue
+			local p1 = queue1v1[1]
+			local p2 = queue1v1[2]
+			local success = start1v1Match(p1,p2) --match starts
+			if success then 
+				table.remove(queue1v1,1) --removes players from queue
+				table.remove(queue1v1,1) --removes 2nd player as its index is now 1
+			end
+		end
+	end
+end)
