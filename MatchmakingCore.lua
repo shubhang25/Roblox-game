@@ -96,7 +96,7 @@ end
 local PAD_RADIUS = 8 --Pad's radius(diagonal)
 task.spawn(function() --Runs infinitely in seperate single thread 
 	while task.wait(1) do --Pauses for 1 second to avoid crash
-		for i = #queue1v1 1 -1 do --Running from below(removing 1st person will shift the index)
+		for i = #queue1v1, 1, -1 do --Running from below(removing 1st person will shift the index)
 			local player = queue1v1[i]
 			local character = player.Character
 			if character and character:FindFirstChild("HumanoidRootPart") then --If player exists
