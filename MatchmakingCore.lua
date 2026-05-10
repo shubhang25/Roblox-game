@@ -93,15 +93,31 @@ local function start1v1Match(player1,player2)
 	return true
 end
 
-task.spawn(function() --Runs infinitely in seperate single thread
+local PAD_RADIUS = 8 --Pad's radius(diagonal)
+task.spawn(function() --Runs infinitely in seperate single thread 
 	while task.wait(1) do --Pauses for 1 second to avoid crash
-		if #queue1v1 >= 2 then --more than 2 player in queue
+		for i = #queue1v1 1 -1 do --Running from below(removing 1st person will shift the index)
+			local player = queue1v1[i]
+			local character = player.Character
+			if character and character:FindFirstChild("HumanoidRootPart") then --If player exists
+				local rootPart = character.HumanoidRootPart
+				local distance = (rootPart.Position - pad1v1.Position).Magnitude
+				if distance > PAD_RADIUS then --If player is away from pad
+					table.remove(queue1v1, i)
+					print(player.Name .. " was removed from the queue since he walked away.")
+				end
+			else --If player got disconnected or reset
+				table.remove(queue1v1, i)
+			end
+		end
+		--Matchmaking starts
+		if #queue1v1 >=2  then --more than 2 player in queue
 			local p1 = queue1v1[1]
-			local p2 = queue1v1[2]
-			local success = start1v1Match(p1,p2) --match starts
-			if success then 
-				table.remove(queue1v1,1) --removes players from queue
-				table.remove(queue1v1,1) --removes 2nd player as its index is now 1
+			local p2 = queue1v1[1]
+			local success = start1v1Match(p1, p2) --match starts
+			if success then
+				table.remove(queue1v1, 1)  --removes players from queue
+				table.remove(queue1v1, 1)  --removes 2nd player as its index is now 1
 			end
 		end
 	end
