@@ -56,19 +56,18 @@ local function getFreeArena() -- Find an empty arena
 end
 
 --Match cleanup function
-local function endMatch(player1,player2,arena,connections)
-	for _,connection in pairs(connections) do --Disconnect listner to prevent memory leak
-		if connection.Connected then connection:Disconnected() end
+
+local function endMatch(p1,p2,p3,p4,arena,connections)
+	for _, connection in pairs(connections) do
+		if connection.Connected then connection:Disconnect() end
 	end
 	print("Match Ended. Teleporting back to lobby...")
-	--Heal and teleport back to the lobby
-	if player1.Character and player1.Character:FindFirstChild("Humanoid") then
-		player1.Character.Humanoid.Health = player1.Character.Humanoid.MaxHealth
-		player1.Character:PivotTo(lobbySpawn.CFrame)
-	end
-	if player2.Character and player2.Character:FindFirstChild("Humanoid") then
-		player2.Character.Humanoid.Health = player2.Character.Humanoid.MaxHealth
-		player2.Character:PivotTo(lobbySpawn.CFrame)
+	local allPlayers = {p1,p2,p3,p4}
+	for _, player in ipairs(allPlayers) do
+		if player and player.Character and player.Character:FindFirstChild("Humanoid") then
+			player.Character.Humanoid.Health = player.Character.Humanoid.MaxHealth
+			player.Character:PivotTo(lobbySpawn.CFrame)
+		end
 	end
 	arena:SetAttribute("IsBusy",false)
 end
