@@ -229,5 +229,32 @@ task.spawn(function() --Runs infinitely in seperate single thread
 				table.remove(queue1v1, 1)  --removes 2nd player as its index is now 1
 			end
 		end
+		for i = #queue2v2, 1, -1 do
+			local player = queue2v2[i]
+			local character = player.Character
+			if character and character:FindFirstChild("HumanoidRootPart") then
+				local rootPart = character.HumanoidRootPart
+				local distance = (rootPart.Position - pad2v2.Position).Magnitude
+				if distance > PAD_RADIUS then
+					table.remove(queue2v2,i)
+					print(player.Name .. " was removed from the queue since he walked away. ")
+				end
+			else
+				table.remove(queue2v2, i)
+			end
+		end
+		if #queue2v2 >=4 then
+			local p1 = queue2v2[1]
+			local p2 = queue2v2[2]
+			local p3 = queue2v2[3]
+			local p4 = queue2v2[4]
+			local success = start2v2Match(p1,p2,p3,p4)
+			if success then
+				table.remove(queue2v2,1)
+				table.remove(queue2v2,1)
+				table.remove(queue2v2,1)
+				table.remove(queue2v2,1)
+			end
+		end	
 	end
 end)
