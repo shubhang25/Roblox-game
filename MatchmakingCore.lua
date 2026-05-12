@@ -3,9 +3,11 @@ local Players = game:GetService("Players")
 
 local arenasFolder = Workspace:WaitForChild("Arenas") --Arena
 local pad1v1 = Workspace:WaitForChild("QueuePads"):WaitForChild("Pad1v1") --Matching start pad
+local pad2v2 = Workspace:WaitForChild("QueuePads"):WaitForChild("Pad2v2") --2v2
 local lobbySpawn = Workspace:WaitForChild("LobbySpawn") --spawn
 
 local queue1v1 = {} --player data stored here
+local queue2v2 = {} --2v2
 local Match_time_limit = 60 --time limit after match ends
 
 pad1v1.Touched:Connect(function(hit)
@@ -23,7 +25,25 @@ pad1v1.Touched:Connect(function(hit)
 			end
 		end
 	end
-end)
+end
+)
+
+pad2v2.Touched:Connect(function(hit) --2v2
+
+	local character = hit.Parent
+	local humanoid = character:FindFirstChild("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		local player = Players:GetPlayerFromCharacter(character)
+		if player then 
+
+			if not table.find(queue2v2,player) and not table.find(queue1v1,player) then -- check that the player is not in queue2v2 and queue1v1 already
+				table.insert(queue2v2,player)
+				print(player.Name .. " joined the Queue for 2v2. Queue size: " .. #queue2v2)
+			end
+		end
+	end
+end
+)
 
 local function getFreeArena() -- Find an empty arena
 	for _, arena in ipairs(arenasFolder:GetChildren()) do --ipairs return index and value of Arena models. Index doesnt matter but value is stored in arena variable
@@ -31,6 +51,7 @@ local function getFreeArena() -- Find an empty arena
 			return arena
 		end
 	end
+	print("All arenas are full")
 	return nil
 end
 
@@ -92,6 +113,94 @@ local function start1v1Match(player1,player2)
 	end)
 	return true
 end
+
+local function start2v2Match(p1, p2, p3, p4)
+	
+	local arena = nil
+	for _, a in ipairs(arenasFolder:GetChildren()) do
+		if a.Name == "Arena2v2" and a:GetAttribute("IsBusy") == false then --Find 2v2 Arena
+			arena = a
+			break
+		end
+	end
+
+	if not arena then return false end -- No 2v2 arenas available
+
+	
+	local t1s1 = arena:FindFirstChild("T1_Spawn1")
+	local t1s2 = arena:FindFirstChild("T1_Spawn2")
+	local t2s1 = arena:FindFirstChild("T2_Spawn1")
+	local t2s2 = arena:FindFirstChild("T2_Spawn2")
+
+	if not (t1s1 and t1s2 and t2s1 and t2s2) then
+		warn("Arena2v2 has no spawns!")
+		return false
+	end
+
+	
+	local c1, c2, c3, c4 = p1.Character, p2.Character, p3.Character, p4.Character
+	if not (c1 and c2 and c3 and c4) then return false end
+
+	local h1 = c1:FindFirstChild("Humanoid")
+	local h2 = c2:FindFirstChild("Humanoid")
+	local h3 = c3:FindFirstChild("Humanoid")
+	local h4 = c4:FindFirstChild("Humanoid")
+	if not (h1 and h2 and h3 and h4) then return false end
+
+	
+	arena:SetAttribute("IsBusy", true) --Lock Arenas
+	c1:PivotTo(t1s1.CFrame)
+	c2:PivotTo(t1s2.CFrame) -- p1 and p2 are Team 1
+
+	c3:PivotTo(t2s1.CFrame)
+	c4:PivotTo(t2s2.CFrame) -- p3 and p4 are Team 2
+
+	print("2v2 STARTED: " .. p1.Name .. "&" .. p2.Name .. " VS " .. p3.Name .. "&" .. p4.Name)
+
+	-
+	local matchActive = true
+	local deathConnections = {}
+	local team1Alive = 2
+	local team2Alive = 2
+
+	
+	local function onPlayerDied(teamNumber)
+		if not matchActive then return end
+
+		if teamNumber == 1 then
+			team1Alive = team1Alive - 1
+			if team1Alive <= 0 then
+				matchActive = false
+				print("Team 2 Wins!")
+				endMatch(p1, p2, p3, p4, arena, deathConnections)
+			end
+		elseif teamNumber == 2 then
+			team2Alive = team2Alive - 1
+			if team2Alive <= 0 then
+				matchActive = false
+				print("Team 1 Wins!")
+				endMatch(p1, p2, p3, p4, arena, deathConnections)
+			end
+		end
+	end
+
+	table.insert(deathConnections, h1.Died:Connect(function() onPlayerDied(1) end))
+	table.insert(deathConnections, h2.Died:Connect(function() onPlayerDied(1) end))
+	table.insert(deathConnections, h3.Died:Connect(function() onPlayerDied(2) end))
+	table.insert(deathConnections, h4.Died:Connect(function() onPlayerDied(2) end))
+
+	task.spawn(function()
+		task.wait(Match_time_limit)
+		if matchActive then
+			matchActive = false
+			print("Time's up! Draw.")
+			endMatch(p1, p2, p3, p4, arena, deathConnections)
+		end
+	end)
+
+	return true
+end
+	
 
 local PAD_RADIUS = 8 --Pad's radius(diagonal)
 task.spawn(function() --Runs infinitely in seperate single thread 
