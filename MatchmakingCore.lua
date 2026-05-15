@@ -64,9 +64,9 @@ pad3v3.Touched:Connect(function(hit)
 	end
 end)
 
-local function getFreeArena() -- Find an empty arena
+local function getFreeArena(expectedTag) -- Find an empty arena
 	for _, arena in ipairs(arenasFolder:GetChildren()) do --ipairs return index and value of Arena models. Index doesnt matter but value is stored in arena variable
-		if arena:GetAttribute("IsBusy") == false then
+		if string.find(arena.Name, expectedTag) and arena:GetAttribute("IsBusy") == false then --Finds expectedTag in arena.Name(arena in arena1)
 			return arena
 		end
 	end
@@ -92,7 +92,7 @@ end
 
 --Main Match Initialization
 local function start1v1Match(p1,p2)
-	local arena = getFreeArena()
+	local arena = getFreeArena("Arena1v1")
 	if not arena then return false end --No free arena available
 	arena:SetAttribute("IsBusy",true) --locks the arena
 	local char1 = p1.Character
@@ -133,13 +133,7 @@ end
 
 local function start2v2Match(p1, p2, p3, p4)
 	
-	local arena = nil
-	for _, a in ipairs(arenasFolder:GetChildren()) do
-		if a.Name == "Arena2v2" and a:GetAttribute("IsBusy") == false then --Find 2v2 Arena
-			arena = a
-			break
-		end
-	end
+	local arena = getFreeArena("Arena2v2")
 
 	if not arena then return false end -- No 2v2 arenas available
 
@@ -219,13 +213,7 @@ local function start2v2Match(p1, p2, p3, p4)
 end
 
 local function start3v3Match(p1, p2, p3, p4, p5, p6)
-	local arena = nil
-	for _, a in ipairs(arenasFolder:GetChildren()) do
-		if a.Name == "Arena3v3" and a:GetAttribute("IsBusy") == false then
-			arena = a
-			break
-		end
-	end
+	local arena = getFreeArena("Arena3v3")
 	if not arena then return false end
 
 
