@@ -110,12 +110,18 @@ local function start1v1Match(p1,p2)
 		if matchActive then 
 			matchActive = false
 			print(p2.Name .. " Wins!")
+					if p2:FindFirstChild("leaderstats") then --Give wins
+				p2.leaderstats.Wins.Value += 1
+			end
 			endMatch({p1,p2},arena,deathconnections)
 		end
 	end))
 	table.insert(deathconnections, hum2.Died:Connect(function()
 		if matchActive then
 			print(p1.Name .. " Wins!")
+					if p1:FindFirstChild("leaderstats") then --Give wins
+				p1.leaderstats.Wins.Value += 1
+			end
 			endMatch({p1,p2}, arena, deathconnections)
 		end
 	end))
@@ -183,6 +189,11 @@ local function start2v2Match(p1, p2, p3, p4)
 			if team1Alive <= 0 then
 				matchActive = false
 				print("Team 2 Wins!")
+				for _, winner in ipairs({p3,p4}) do
+					if winner:FindFirstChild("leaderstats") then
+						winner.leaderstats.Wins.Value += 1
+					end
+				end
 				endMatch({p1, p2, p3, p4}, arena, deathConnections)
 			end
 		elseif teamNumber == 2 then
@@ -190,6 +201,11 @@ local function start2v2Match(p1, p2, p3, p4)
 			if team2Alive <= 0 then
 				matchActive = false
 				print("Team 1 Wins!")
+				for _, winner in ipairs({p1,p2}) do
+					if winner:FindFirstChild("leaderstats") then
+						winner.leaderstats.Wins.Value += 1
+					end
+				end
 				endMatch({p1, p2, p3, p4}, arena, deathConnections)
 			end
 		end
@@ -249,6 +265,11 @@ local function start3v3Match(p1, p2, p3, p4, p5, p6)
 			if team1Alive <= 0 then
 				matchActive = false
 				print("Team 2 Wins!")
+				for _, winner in ipairs({p4,p5,p6}) do
+					if winner:FindFirstChild("leaderstats") then
+						winner.leaderstats.Wins.Value += 1
+					end
+				end
 				endMatch(allPlayers, arena, deathConnections)
 			end
 		elseif teamNumber == 2 then
@@ -256,6 +277,11 @@ local function start3v3Match(p1, p2, p3, p4, p5, p6)
 			if team2Alive <= 0 then
 				matchActive = false
 				print("Team 1 Wins!")
+				for _, winner in ipairs({p1,p2,p3}) do
+					if winner:FindFirstChild("leaderstats") then
+						winner.leaderstats.Wins.Value += 1
+					end
+				end
 				endMatch(allPlayers, arena, deathConnections)
 			end
 		end
