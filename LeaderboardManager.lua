@@ -34,3 +34,23 @@ Players.PlayerAdded:Connect(function(player)
 		warn("Database Error: Could not load data for " ..player.Name.. " - " ..errorMessage)
 	end
 end)
+--Server Shutdown Protocol
+game:BindToClose(function()
+	print("Server shutting down. Saving all active player data...")
+	-- We create a task for every player still in the server
+	for _, player in ipairs(Players:GetPlayers()) do
+		task.spawn(function()
+			local playerKey = "Player_" .. player.UserId
+			local dataToSave = {
+				Wins  = player.leaderstats.Wins.Value,
+				Kills = player.leaderstats.Kills.Value
+			}
+			--Force the save
+			pcall(function()
+				playerDatabase:SetAsync(playerKey, dataToSave)
+			end)
+		end)
+	end
+	-- Hold the server open for exactly 3 seconds to let the cloud catch up
+	task.wait(3)
+end)
